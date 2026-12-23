@@ -1,0 +1,57 @@
+# Development services in containers. The same services run without Docker, and with less
+# memory, through scripts/services.sh; both use the same ports, so run one or the other.
+name: agent-os-dev
+
+services:
+  postgres:
+    container_name: agent-os-postgres
+    image: pgvector/pgvector:pg18
+    environment:
+      POSTGRES_USER: ao
+      POSTGRES_PASSWORD: ao # a throwaway development password; the port is bound to loopback
+      POSTGRES_DB: ao
+    ports: ["127.0.0.1:26432:5432"]
+    volumes: ["agent-os-pg:/var/lib/postgresql"]
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ao"]
+      interval: 3s
+      retries: 20
+
+  nats:
+    container_name: agent-os-nats
+    image: nats:2.15-alpine
+    command: ["-js", "-sd", "/data", "-m", "8222"]
+    ports: ["127.0.0.1:26422:4222", "127.0.0.1:26822:8222"]
+    volumes: ["agent-os-nats:/data"]
+    mem_limit: 256m
+
+  temporal:
+    container_name: agent-os-temporal
+    image: temporalio/temporal:latest
+    command: ["server", "start-dev", "--ip", "0.0.0.0", "--db-filename", "/data/temporal.db", "--log-level", "error"]
+    user: "0"
+    ports: ["127.0.0.1:26233:7233", "127.0.0.1:26234:8233"]
+    volumes: ["agent-os-temporal:/data"]
+    mem_limit: 768m
+
+  s3:
+    container_name: agent-os-s3
+    image: versity/versitygw:v1.12.0
+    command: ["--port", ":9000", "posix", "/data"]
+    environment:
+      ROOT_ACCESS_KEY: ao-dev
+      ROOT_SECRET_KEY: ao-dev-secret
+    ports: ["127.0.0.1:26900:9000"]
+    volumes: ["agent-os-s3:/data"]
+    mem_limit: 128m
+
+networks:
+  default:
+    name: agent-os-net
+
+volumes:
+  agent-os-pg: { name: agent-os-pg }
+  agent-os-nats: { name: agent-os-nats }
+  agent-os-temporal: { name: agent-os-temporal }
+  agent-os-s3: { name: agent-os-s3 }

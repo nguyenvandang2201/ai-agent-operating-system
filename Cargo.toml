@@ -1,0 +1,57 @@
+[workspace]
+resolver = "3"
+members = ["crates/*", "spikes/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.94.1"
+publish = false
+
+[workspace.dependencies]
+ao-core = { path = "crates/ao-core" }
+ao-testkit = { path = "crates/ao-testkit" }
+
+anyhow = "1"
+axum = "0.8"
+clap = { version = "4.6", features = ["derive", "env"] }
+futures = "0.3"
+proptest = "1.12"
+ra2a = "0.10"
+rand = "0.10"
+reqwest = { version = "0.13", default-features = false, features = ["json", "rustls", "stream"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.11"
+temporalio-client = "1.4"
+temporalio-common = "1.4"
+temporalio-macros = "1.4"
+temporalio-sdk = "1.4"
+temporalio-workflow = "1.4"
+thiserror = "2"
+time = { version = "0.3", features = ["serde", "formatting", "parsing", "macros"] }
+tokio = { version = "1.55", features = ["macros", "rt-multi-thread", "time", "sync", "fs", "io-std", "io-util", "net", "signal", "process"] }
+toml = "1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+url = { version = "2.5", features = ["serde"] }
+uuid = { version = "1.29", features = ["v5", "v7", "serde"] }
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+unused_must_use = "deny"
+
+[workspace.lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+dbg_macro = "deny"
+todo = "warn"
+
+# Dependencies are optimized a little even in dev builds: smaller target directory, faster tests.
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false
+
+[profile.release]
+debug = "line-tables-only"

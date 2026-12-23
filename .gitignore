@@ -1,0 +1,6 @@
+/target
+/tmp
+.env
+*.log
+node_modules/
+__pycache__/
